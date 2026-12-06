@@ -209,10 +209,10 @@
                     <div class="mt-6 flex items-center justify-between bg-slate-50 rounded-2xl p-4">
                         <div class="text-left">
                             <div class="text-slate-500 font-medium">До сплати:</div>
-                            <div class="text-xs text-slate-500">100 грн за бутель</div>
+                            <div id="unit-price-label" class="text-xs text-slate-500">120 грн за бутель</div>
                         </div>
                         <div role="status" aria-label="Сума до сплати" class="flex items-baseline gap-1">
-                            <span id="total-price" class="text-2xl font-black text-brand-dark">100</span>
+                            <span id="total-price" class="text-2xl font-black text-brand-dark">120</span>
                             <span class="text-slate-500 font-bold">₴</span>
                         </div>
                     </div>
@@ -426,7 +426,9 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const UNIT_PRICE = 100;
+    const SINGLE_PRICE = 120;
+    const BULK_PRICE = 100;
+    const getUnitPrice = (qty) => (qty === 1 ? SINGLE_PRICE : BULK_PRICE);
     const MAX_QUANTITY = 50;
     const HISTORY_LIMIT = 12;
     const HISTORY_KEY = 'skysource.landing.orderHistory.v1';
@@ -435,6 +437,7 @@
     const displayQty = document.getElementById('display-qty');
     const qtyLabel = document.getElementById('qty-label');
     const totalPrice = document.getElementById('total-price');
+    const unitPriceLabel = document.getElementById('unit-price-label');
     const phoneInput = document.getElementById('phone');
     const nameInput = document.getElementById('name');
     const streetInput = document.getElementById('street');
@@ -478,8 +481,10 @@
     }
 
     function updateUI() {
+        const unitPrice = getUnitPrice(currentQty);
         displayQty.innerText = currentQty;
-        totalPrice.innerText = currentQty * UNIT_PRICE;
+        totalPrice.innerText = currentQty * unitPrice;
+        unitPriceLabel.innerText = unitPrice + ' грн за бутель';
         qtyLabel.innerText = bottleLabel(currentQty);
     }
 
@@ -630,7 +635,7 @@
             phone: phoneInput.value,
             address: street + ', ' + house,
             quantity: currentQty,
-            totalPrice: currentQty * UNIT_PRICE,
+            totalPrice: currentQty * getUnitPrice(currentQty),
             status: 'processing',
             timestamp: Date.now(),
             source: 'landing_page'
